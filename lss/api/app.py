@@ -354,10 +354,15 @@ def horizon_for(req: HorizonRequest) -> HorizonProfile:
 
 
 def _layer_label(dataset_id: str, resolution_m: float) -> str:
-    """The terrain resolver's short label for a layer (e.g. '5 m PGDA site map'), else '<res> m map'."""
-    from lss.registry.terrain import LAYERS
+    """The terrain resolver's short label for a layer (e.g. '5 m PGDA site map'), else '<res> m map'.
+
+    Slope statistics are never measured on a windowed area map (the whole 10 m polar map): at 10 m they come
+    from per-site clips of it, labelled '10 m map', so windowed layers are not looked up."""
+    from lss.registry.terrain import LAYERS, WindowedLayerSpec
 
     for spec in LAYERS:
+        if isinstance(spec, WindowedLayerSpec):
+            continue
         if spec.dataset_id == dataset_id and spec.resolution_m == resolution_m:
             return spec.label
     return f"{resolution_m:g} m map"

@@ -184,3 +184,11 @@ def test_nl_safe_compare_names_the_map_the_slopes_came_from(client):
     assert body.result["evaluated"][0]["source"] == "5 m PGDA site map"
     assert body.assumptions[0] == safe_slope_text("5 m PGDA site map")
     assert len(body.result["items"]) == 1  # 1.2 deg passes "under 5"
+
+
+def test_slope_map_labels():
+    """The label each served slope map gets. The 10 m statistics are measured on per-site clips of the 10 m
+    polar map, labelled '10 m map', not on the windowed map the horizon uses."""
+    assert app_module._layer_label("pgda_78_site_dems", 5.0) == "5 m PGDA site map"
+    assert app_module._layer_label("pgda_90_south_pole_dems", 10.0) == "10 m map"
+    assert app_module._layer_label("lola_ldem_128", 236.901) == "237 m global map (LOLA LDEM_128)"
