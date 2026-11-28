@@ -113,20 +113,20 @@ horizon. The values describe the regional setting, not a particular spot on the 
 **Artemis III candidate regions:** the nine regions NASA named on 28 October 2024, in NASA's order. Each point is
 the centre of the region's 1 km navigation grid from the U.S. Geological Survey (McClernan 2024), "a geometric
 centre, not a landing site" (registry descriptions). Short names end in "region" so that they stay distinct from
-the south-pole sites. Three centres lie on 5 m PGDA site maps and get the high-fidelity terrain; the other six
-use the 80 m and 240 m polar maps (medium) (methodology §1.4.3).
+the south-pole sites. Three centres lie on 5 m PGDA site maps; the other six use the 10 m polar map to 5 km, then
+the 80 m and 240 m polar maps. All nine get high-fidelity terrain (methodology §1.4.3, §3.2).
 
 | Short name | Grid box (km) | Centre lat, lon (°) | Terrain near the point |
 |---|---|---|---|
-| Peak near Cabeus B region | 21 × 21 | −83.651364, −68.726263 | 80 m polar map |
-| Haworth region | 31 × 30 | −86.766106, −22.619865 | 80 m polar map |
+| Peak near Cabeus B region | 21 × 21 | −83.651364, −68.726263 | 10 m polar map |
+| Haworth region | 31 × 30 | −86.766106, −22.619865 | 10 m polar map |
 | Malapert Massif region | 21 × 22 | −85.987196, −0.236758 | 5 m site map (4.4 km from Malapert Massif) |
-| Mons Mouton Plateau region | 78 × 58 | −84.33747, 30.618605 | 80 m polar map |
+| Mons Mouton Plateau region | 78 × 58 | −84.33747, 30.618605 | 10 m polar map |
 | Mons Mouton region | 17 × 17 | −85.421795, 31.675469 | 5 m site map (0.3 km from Leibnitz Beta Plateau) |
 | Nobile Rim 1 region | 21 × 21 | −85.433807, 37.327588 | 5 m site map (4.1 km from Nobile Rim) |
-| Nobile Rim 2 region | 20 × 21 | −83.954459, 58.793809 | 80 m polar map |
-| de Gerlache Rim 2 region | 21 × 21 | −88.226338, −65.112588 | 80 m polar map |
-| Slater Plain region | 21 × 21 | −87.169725, 125.459618 | 80 m polar map |
+| Nobile Rim 2 region | 20 × 21 | −83.954459, 58.793809 | 10 m polar map |
+| de Gerlache Rim 2 region | 21 × 21 | −88.226338, −65.112588 | 10 m polar map |
+| Slater Plain region | 21 × 21 | −87.169725, 125.459618 | 10 m polar map |
 
 Connecting Ridge is the ridge connecting the rims of Shackleton and de Gerlache craters. The four south-pole
 points at the Mazarico et al. coordinates lie on slopes of 6.6–8.0° on the 5 m maps, steeper than the RoI points
@@ -247,9 +247,9 @@ directly.
 
 Nearby terrain is mapped in fine detail; distant terrain uses coarser maps, because far away only the large
 shapes affect the skyline.
-*Detail:* near field = the finest layer close to the site (PGDA product 78, 5 m, out to 5 km at Site01); far
-field = PGDA product 90 maps (80 m out to 100 km, 240 m out to 400 km). Transition distances and the maximum
-range were set by a convergence test. The UI shows the near-field and far-field resolutions.
+*Detail:* near field = the finest layer close to the site (PGDA product 78, 5 m, out to 5 km at Site01; off the
+5 m site maps, PGDA product 90's 10 m map, out to 5 km); far field = PGDA product 90 maps (80 m out to 100 km,
+240 m out to 400 km). Transition distances and the maximum range were set by a convergence test. The UI shows the near-field and far-field resolutions.
 [Methodology §1.2](methodology.md#12-terrain-nasa-gsfc-pgda-lola),
 [§3.2](methodology.md#32-numerical-settings-and-convergence).
 
@@ -259,8 +259,9 @@ A short tag telling you how detailed the terrain behind a result is: high, mediu
 *Detail:* `FidelityLabel` = a tier and a summary such as "5 m polar DEM near field". The tier is high when the
 near field is 10 m or finer and a far field is present, medium when the near field is 80 m or finer, low
 otherwise (`lss/registry/terrain.py`). Locations on the [global coarse layer](#global-coarse-layer-low-fidelity)
-are "low" (methodology §3.5). By site group: the south-pole sites are high, the Apollo sites low, and the
-Artemis III regions high (three) or medium (six) (see [Curated sites](#curated-sites)).
+are "low" (methodology §3.5). By site group: the south-pole sites and the Artemis III regions are high, the
+Apollo sites low (see [Curated sites](#curated-sites)). The six Artemis III regions off the 5 m site maps were
+medium until 2026-11-28, with the 80 m map as near field (methodology §3.2).
 
 ### GeoTIFF
 
@@ -318,9 +319,9 @@ and `longest_shadow_h`.
 
 The file-name prefix of LOLA height maps; the terrain maps this tool reads are LDEMs.
 *Detail:* LOLA-based digital elevation model. From PGDA product 90: the far-field maps `LDEM_80S_80MPP_ADJ`
-(80 m) and `LDEM_60S_240MPP_ADJ` (240 m), and `LDEM_83S_10MPP_ADJ` (10 m) for the 10 km slope statistics. The
-product 69 maps were made from `LDEM_85S_060M`, which is not public; the internal rerun of product 69 uses the
-PDS LOLA map `LDEM_75S_60M` instead. `LDEM_128` (PDS LOLA, 128 pixels per degree) is the
+(80 m) and `LDEM_60S_240MPP_ADJ` (240 m), and `LDEM_83S_10MPP_ADJ` (10 m) for the near field off the 5 m site
+maps and the 10 km slope statistics. The product 69 maps were made from `LDEM_85S_060M`, which is not public; the
+internal rerun of product 69 uses the PDS LOLA map `LDEM_75S_60M` instead. `LDEM_128` (PDS LOLA, 128 pixels per degree) is the
 [global coarse layer](#global-coarse-layer-low-fidelity) for locations off the polar maps. "MPP" is metres per
 pixel; the `_ADJ` maps are the newer, orbit-adjusted product 90 maps.
 [Methodology §1.2](methodology.md#12-terrain-nasa-gsfc-pgda-lola), [§3.5](methodology.md#35-global-coarse-layer-horizons-off-the-polar-maps),

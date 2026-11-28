@@ -42,7 +42,7 @@ in MOON_ME / DE421, float32 heights in metres above the sphere, NaN = no data (c
 | Near field | PGDA 78, `Site01_final_adj_5mpp_surf.tif` | 5 m | 16 × 16 km tile (PS x −19…−3 km, y −20…−4 km) | Site01 horizon, near range |
 | Far field | PGDA 90, `LDEM_80S_80MPP_ADJ.TIF` | 80 m | ±304 km from the pole (80–90°S) | Middle range |
 | Far field | PGDA 90, `LDEM_60S_240MPP_ADJ.TIF` | 240 m | ±931 km (60–90°S) | Long range, beyond the 80 m grid |
-| Near field, opt-in | PGDA 90, `LDEM_83S_10MPP_ADJ.TIF` | 10 m | ±216.4 km (83–90°S; 79.94°S at the corners) | Near range where no 5 m tile is finer, only with the layer list `LAYERS_10M` (section 3.2); not in the default layers |
+| Near field | PGDA 90, `LDEM_83S_10MPP_ADJ.TIF` | 10 m | ±216.4 km (83–90°S; 79.94°S at the corners) | Near range, to 5 km, where no 5 m tile covers the first 5 km and the map holds them (section 3.2) |
 | Validation only | PGDA 90, `LDEM_60S_60MPP_ADJ.TIF`, ±150 km window around Site01 | 60 m | ±150 km | Internal reproduction of PGDA product 69 (section 4.2) |
 
 **Why this stack:** it mirrors the nested-grid approach used for the PGDA site illumination results (Barker et
@@ -208,8 +208,8 @@ The boxes are 17 to 31 km on a side, except Mons Mouton Plateau (78 by 58 km), w
 only loosely. A box centre is a geometric point, not a landing site: the slope at the centre on the finest map
 there (section 5.6; 5 m or 80 m) ranges from 1.5° to 16.4° (Nobile Rim 1, on the 5 m map). Three centres lie on 5 m PGDA site maps (Malapert
 Massif, Mons Mouton and Nobile Rim 1, 0.3 to 4.4 km from the curated sites there) and get the high-fidelity stack;
-the other six use the 80 m and 240 m polar maps (medium). Short names end in "region" so that they stay distinct
-from the curated sites. `tests/engine/test_sites_artemis.py` pins each box and bound as published and recomputes
+the other six use the 10 m polar map to 5 km, then the 80 m and 240 m polar maps (also high; section 3.2). Short
+names end in "region" so that they stay distinct from the curated sites. `tests/engine/test_sites_artemis.py` pins each box and bound as published and recomputes
 the centres and the distances stated in the descriptions.
 
 ## 2. Frames, time scales and topocentric geometry
@@ -272,8 +272,8 @@ Implemented in `lss/horizon/core.py` (numba ray caster) and `lss/horizon/cache.p
 - **Horizon.** For each azimuth, the horizon is the largest elevation over the ray samples. Between computed
   azimuths it is interpolated linearly.
 - **Heights along a ray.** Bilinear between pixel centres (section 1.2). Each ray distance has a designated
-  layer (5 m site map, then the 80 m map, then the 240 m map; section 1.2; beyond the distance the 240 m map
-  holds in every direction, the global map, section 3.5). If that layer has no data at a
+  layer (5 m site map, or off the site maps the 10 m polar map, then the 80 m map, then the 240 m map;
+  section 1.2; beyond the distance the 240 m map holds in every direction, the global map, section 3.5). If that layer has no data at a
   sample, the next coarser layer is used. Samples that no layer covers are counted, never silently dropped.
   The count is stored with each cached horizon. A location where a whole azimuth has no data is rejected.
   `scripts/precompute_c1.py` refuses to write a served result whose horizon has any uncovered sample. At Site01
@@ -348,11 +348,22 @@ Site01 point was recomputed with the PGDA product 90 10 m map (`LDEM_83S_10MPP_A
 - **Data:** the map is 5.1 GB (43,280 × 43,280 float32, 7.5 GB in memory), and its download took 31 minutes
   here. A ±20 km clip is 36 MB.
 
-**The 10 m map as an area near field** (`POLAR_10M`, layer list `LAYERS_10M`; the project author, 2026-11-25:
-opt-in, for points away from the curated sites). The whole map (`data/pgda90/LDEM_83S_10MPP_ADJ.TIF`, catalog
-id `ldem_83s_10m`, SHA-256 pinned in `lss/datafiles.py`) is listed after the site tiles and before the global
-layer. The default layers leave it out, so every location keeps its default stack and horizon cache key, and no
-served result changes.
+**The 10 m map as an area near field** (`POLAR_10M`; the project author, 2026-11-25: opt-in, for points away from
+the curated sites; 2026-11-28: in the default layers). The whole map (`data/pgda90/LDEM_83S_10MPP_ADJ.TIF`, catalog
+id `ldem_83s_10m`, SHA-256 pinned in `lss/datafiles.py`) is listed in the default `LAYERS` after the site tiles
+and before the global layer. `LAYERS_10M` is the same list, under the name it had while the map was opt-in.
+`LAYERS_80M` is the earlier default without the 10 m map, kept for comparisons; results recorded below as
+"without the 10 m map" or "the 80 m near field" were computed with it.
+- **What changed in the served results.** A location on a 5 m tile keeps its stack and horizon cache key (the
+  tile covers the same first 5 km), as does a location off the 10 m map. Among the curated sites, only the six
+  Artemis III regions whose point lies on no 5 m tile change: their near field is the 10 m map to 5 km instead of
+  the 80 m map, and their fidelity is high instead of medium. Their 72 served scenarios were recomputed (section
+  6.5); the other 204 served files are unchanged. Over the 72, illumination changes by a median 0.15 percentage
+  points, at most 2.57 (Nobile Rim 2, 1 m, the 10-day window: 37.48% to 34.91%), mostly downwards; the longest
+  shadow by a median 0.06 h, at most 6.6 h; the shadow count in 5 scenarios, by 1 or 2; Earth visibility by a
+  median 0.01 points, at most 3.47 (Peak near Cabeus B, where the Earth stays near the horizon). The horizon
+  (1 m) moves by at most 1.51° (Peak near Cabeus B; 95th percentile 1.39°) and at most 0.08° at de Gerlache Rim 2
+  and Slater Plain.
 - **Footprint.** All 7,225 tiles of 512 × 512 pixels were read at full resolution: no pixel is no-data, so the
   footprint is the whole ±216.4 km square. The resolver keeps the map only where it holds every point within its
   hand-over distance, at least one pixel inside its edges: the exact test of section 3.5 ("Full ray range"),
@@ -374,19 +385,20 @@ served result changes.
   Used to 5 km, as the site tiles are, the 10 m map gives horizons within 0.023° of the 20 km reference (95th
   percentile 0.005°). Using it further changes little: the reference itself moves by up to 0.018° when the
   10 m map is used to 40 km instead. At a site tile the tile already covers those 5 km, so the 10 m map takes no
-  part there and the stack is the default one. **`use_to_m` = 5 km.** Without the 10 m map, the 80 m near field
-  is off by up to 4.3° for a 1 m observer.
+  part there and the stack is the same with or without it. **`use_to_m` = 5 km.** Without the 10 m map, the 80 m
+  near field is off by up to 4.3° for a 1 m observer.
 - **Reading.** Only a window is read: the pixels within the hand-over distance of the point (the circle of
   section 3.5's cap test), plus two pixels, about 1,000 × 1,000 pixels (4 MB) for 5 km. It takes 0.06 s.
   `dem()` keeps the interface of the other layers: `.path`, `.pole` and `.meta` of the whole file.
-- **Memory.** Peak working set of one process computing horizons: 811 MiB with the default layers, 813 MiB with
-  `LAYERS_10M`, the same over ten points (a few windows are kept per process). Loaded whole, the map would take
+- **Memory.** Peak working set of one process computing horizons: 811 MiB without the 10 m map (`LAYERS_80M`),
+  813 MiB with it, the same over ten points (a few windows are kept per process). Loaded whole, the map would take
   7.5 GB.
 - **Fidelity.** A near field of 10 m or finer with a far field is "high" (section 1.2 and the paragraph above:
   at Site01 the 10 m map's metrics stay within the 5 m map's terrain-error band). The summary names the map:
   "10 m polar map near field, 80 m polar map / 240 m polar map far field".
-- **Tests** (`tests/engine/test_terrain_10m.py`): the 23 curated sites' stacks under the default layers, pinned;
-  with `LAYERS_10M` only the six Artemis III regions off the 5 m tiles change; points at the pole, inside, in a
+- **Tests** (`tests/engine/test_terrain_10m.py`): the layer lists (`LAYERS_80M` is the earlier default, element by
+  element); the 23 curated sites' stacks under the default layers and under `LAYERS_80M`, pinned; between the
+  two only the six Artemis III regions off the 5 m tiles change; points at the pole, inside, in a
   corner, 20 m either side of the hand-over margin, near the edge and off the map; the window against rings of
   great-circle destinations; the header, the interface and the window's heights on the real map; no missing ray
   sample at 89.99°, 88°, 85°, 83.5° and 82.5°S.
@@ -1214,8 +1226,10 @@ illumination and product 69 all agree with this.
   only the series.
 - **Artemis III regions.** The point is the centre of the region's 1 km navigation grid (section 1.4.3), a
   geometric point, not a landing site. Malapert Massif, Mons Mouton and Nobile Rim 1 lie on 5 m site maps (fidelity
-  high); the other six use the 80 m and 240 m polar maps (medium). Cost as for the PGDA sites: medians 6.5 s
-  (30 days with a new horizon), 33.0 s (one year), 0.9 s (10 days).
+  high); the other six use the 10 m polar map to 5 km, then the 80 m and 240 m polar maps (fidelity high; section
+  3.2). Their 72 scenarios were recomputed on 2026-11-28 with the 10 m near field; before, they used the 80 m map
+  as near field (medium). Cost as for the PGDA sites: medians 6.5 s (30 days with a new horizon), 33.0 s (one
+  year), 0.9 s (10 days), measured with the 80 m near field.
 - **Apollo sites: low fidelity.** The six Apollo landing sites are served at 1, 2, 5 and 10 m over the three
   standard windows (72 scenarios, `scripts/precompute_c3.py --sites apollo-11 …`). Their results use the
   low-fidelity global layer: the 237 m LOLA map `LDEM_128` is their only terrain, near and far (section 3.5).
