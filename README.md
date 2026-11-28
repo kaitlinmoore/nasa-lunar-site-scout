@@ -105,7 +105,7 @@ The question box is scored on a labelled eval set (`tests/nl/eval_set.yaml`, 26 
 ## Data, references and glossary
 
 - **Data used:** every number comes from NASA data, listed with every planned dataset in the dataset registry [`lss/registry/datasets.yaml`](lss/registry/datasets.yaml) (served at `/api/datasets`):
-  - Terrain: NASA GSFC PGDA LOLA elevation maps. The 5 m site maps (product 78; Barker et al. 2021) give the near field; the large-area south-pole maps (product 90; Barker et al. 2023) give the far field. Off the polar maps, the global LOLA map `LDEM_128` (PDS). Slope statistics use the 5 m site maps within 1 km and product 90's 10 m map within 10 km (the 10 m map at both radii where a point has no 5 m map; `LDEM_128` at the Apollo sites).
+  - Terrain: NASA GSFC PGDA LOLA elevation maps. The 5 m site maps (product 78; Barker et al. 2021) give the near field, and product 90's 10 m map (Barker et al. 2023) where a point has no 5 m map; the large-area south-pole maps give the far field. Off the polar maps, the global LOLA map `LDEM_128` (PDS). Slope statistics use the 5 m site maps within 1 km and product 90's 10 m map within 10 km (the 10 m map at both radii where a point has no 5 m map; `LDEM_128` at the Apollo sites).
   - Sun and Earth geometry: JPL's DE421 ephemeris and lunar orientation, through NAIF SPICE.
   - Validation: Barker et al. (2021) and its supplementary figures, PGDA product 69, Mazarico et al. (2011) Table 3, JPL Horizons and the PDS LOLA 60 m polar map. The limb-darkening law is from Allen's *Astrophysical Quantities* (3rd ed., 1973, §81).
   - Apollo site positions: the Lunar Module descent stages located in LRO camera images (Wagner et al. 2017), as listed by NASA's NSSDCA.

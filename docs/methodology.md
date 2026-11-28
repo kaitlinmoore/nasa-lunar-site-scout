@@ -206,7 +206,7 @@ Earth frame is assumed and has not been checked.
 
 The boxes are 17 to 31 km on a side, except Mons Mouton Plateau (78 by 58 km), whose centre represents its region
 only loosely. A box centre is a geometric point, not a landing site: the slope at the centre on the finest map
-there (section 5.6; 5 m or 80 m) ranges from 1.5° to 16.4° (Nobile Rim 1, on the 5 m map). Three centres lie on 5 m PGDA site maps (Malapert
+there (section 5.6; 5 m or 10 m) ranges from 1.5° to 16.4° (Nobile Rim 1, on the 5 m map). Three centres lie on 5 m PGDA site maps (Malapert
 Massif, Mons Mouton and Nobile Rim 1, 0.3 to 4.4 km from the curated sites there) and get the high-fidelity stack;
 the other six use the 10 m polar map to 5 km, then the 80 m and 240 m polar maps (also high; section 3.2). Short
 names end in "region" so that they stay distinct from the curated sites. `tests/engine/test_sites_artemis.py` pins each box and bound as published and recomputes
